@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block titre %}Formations{% endblock %}
+{% block entete_titre %}Suivi des formations des bénéficiaires{% endblock %}
+
+{% block contenu %}
+
+<section class="grille-kpi">
+  <div class="kpi">
+    <span class="kpi-label">Sessions organisées</span>
+    <span class="kpi-valeur">{{ form.total_sessions }}</span>
+  </div>
+  <div class="kpi">
+    <span class="kpi-label">Participants au total</span>
+    <span class="kpi-valeur kpi-accent">{{ form.total_participants }}</span>
+  </div>
+  <div class="kpi">
+    <span class="kpi-label">Garçons / Filles</span>
+    <span class="kpi-valeur">{{ form.total_garcons }} / {{ form.total_filles }}</span>
+  </div>
+  <div class="kpi">
+    <span class="kpi-label">Taux de participation moyen</span>
+    <span class="kpi-valeur kpi-accent">{{ form.taux_participation_moyen }}%</span>
+  </div>
+</section>
+
+<section class="panneau-double">
+  <div class="panneau">
+    <h3>Participants par thème de formation</h3>
+    <canvas id="graphTheme" height="260"></canvas>
+  </div>
+  <div class="panneau">
+    <h3>Répartition garçons / filles</h3>
+    <canvas id="graphGenre" height="260"></canvas>
+  </div>
+</section>
+
+<section class="panneau">
+  <h3>Historique des sessions</h3>
+  <table class="table-donnees">
+    <thead>
+      <tr>
+        <th>Site</th><th>Thème</th><th>Date</th><th>Formateur</th>
+        <th>Participants</th><th>Taux de participation</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for l in form.lignes[:200] %}
+      <tr>
+        <td>{{ l.site.nom }}</td>
+        <td>{{ l.theme }}</td>
+        <td>{{ l.date_session.strftime('%d/%m/%Y') }}</td>
+        <td>{{ l.formateur }}</td>
+        <td class="mono">{{ l.total_participants }} ({{ l.participants_garcons }}G / {{ l.participants_filles }}F)</td>
+        <td class="mono">{{ l.taux_participation }}%</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+new Chart(document.getElementById('graphTheme'), {
+  type: 'bar',
+  data: {
+    labels: {{ form.par_theme.keys()|list|tojson }},
+    datasets: [{
+      label: 'Participants',
+      data: {{ form.par_theme.values()|map(attribute='participants')|list|tojson }},
+      backgroundColor: '#C97F1D',
+    }]
+  },
+  options: { indexAxis: 'y', responsive: true, plugins: { legend: { display: false } } }
+});
+
+new Chart(document.getElementById('graphGenre'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Garçons', 'Filles'],
+    datasets: [{ data: [{{ form.total_garcons }}, {{ form.total_filles }}], backgroundColor: ['#1B5E56', '#C97F1D'] }]
+  },
+  options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+});
+</script>
+{% endblock %}

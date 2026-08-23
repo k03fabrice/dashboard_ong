@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block titre %}Acquis{% endblock %}
+{% block entete_titre %}Acquis des bénéficiaires{% endblock %}
+
+{% block contenu %}
+
+<section class="grille-kpi">
+  <div class="kpi">
+    <span class="kpi-label">Bénéficiaires évalués</span>
+    <span class="kpi-valeur">{{ acq.total_beneficiaires_evalues }}</span>
+  </div>
+  <div class="kpi">
+    <span class="kpi-label">Score moyen avant</span>
+    <span class="kpi-valeur">{{ acq.moyenne_pre }} <small>/100</small></span>
+  </div>
+  <div class="kpi">
+    <span class="kpi-label">Score moyen après</span>
+    <span class="kpi-valeur kpi-accent">{{ acq.moyenne_post }} <small>/100</small></span>
+  </div>
+  <div class="kpi">
+    <span class="kpi-label">Progression moyenne</span>
+    <span class="kpi-valeur kpi-accent">+{{ acq.progression_moyenne }} <small>pts</small></span>
+  </div>
+</section>
+
+<section class="panneau-double">
+  <div class="panneau">
+    <h3>Progression par indicateur</h3>
+    <canvas id="graphIndicateur" height="260"></canvas>
+  </div>
+  <div class="panneau">
+    <h3>Progression moyenne par site</h3>
+    <canvas id="graphSiteAcquis" height="260"></canvas>
+  </div>
+</section>
+
+<section class="panneau">
+  <h3>Détail des mesures</h3>
+  <table class="table-donnees">
+    <thead>
+      <tr>
+        <th>Site</th><th>Indicateur</th><th>Date</th>
+        <th>Score avant</th><th>Score après</th><th>Progression</th><th>Bénéficiaires</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for l in acq.lignes[:200] %}
+      <tr>
+        <td>{{ l.site.nom }}</td>
+        <td>{{ l.indicateur }}</td>
+        <td>{{ l.date_evaluation.strftime('%d/%m/%Y') }}</td>
+        <td class="mono">{{ l.score_pre_test }}</td>
+        <td class="mono">{{ l.score_post_test }}</td>
+        <td class="mono">+{{ l.progression }}</td>
+        <td class="mono">{{ l.nombre_evalues }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+new Chart(document.getElementById('graphIndicateur'), {
+  type: 'bar',
+  data: {
+    labels: {{ acq.par_indicateur.keys()|list|tojson }},
+    datasets: [
+      { label: 'Avant', data: {{ acq.par_indicateur.values()|map(attribute='pre')|list|tojson }}, backgroundColor: '#9AA79E' },
+      { label: 'Après', data: {{ acq.par_indicateur.values()|map(attribute='post')|list|tojson }}, backgroundColor: '#1B5E56' },
+    ]
+  },
+  options: { indexAxis: 'y', responsive: true, plugins: { legend: { position: 'bottom' } }, scales: { x: { max: 100 } } }
+});
+
+new Chart(document.getElementById('graphSiteAcquis'), {
+  type: 'bar',
+  data: {
+    labels: {{ acq.par_site.keys()|list|tojson }},
+    datasets: [
+      { label: 'Avant', data: {{ acq.par_site.values()|map(attribute='pre')|list|tojson }}, backgroundColor: '#9AA79E' },
+      { label: 'Après', data: {{ acq.par_site.values()|map(attribute='post')|list|tojson }}, backgroundColor: '#C97F1D' },
+    ]
+  },
+  options: { responsive: true, plugins: { legend: { position: 'bottom' } }, scales: { y: { max: 100 } } }
+});
+</script>
+{% endblock %}

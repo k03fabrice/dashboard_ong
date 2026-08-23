@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block titre %}Activités terrain{% endblock %}
+{% block entete_titre %}Activités accomplies sur le terrain{% endblock %}
+
+{% block contenu %}
+
+<section class="grille-kpi">
+  <div class="kpi">
+    <span class="kpi-label">Activités planifiées</span>
+    <span class="kpi-valeur">{{ act.total }}</span>
+  </div>
+  <div class="kpi">
+    <span class="kpi-label">Réalisées</span>
+    <span class="kpi-valeur kpi-accent">{{ act.realisees }}</span>
+  </div>
+  <div class="kpi {{ 'kpi-alerte' if act.retardees }}">
+    <span class="kpi-label">Retardées</span>
+    <span class="kpi-valeur">{{ act.retardees }}</span>
+  </div>
+  <div class="kpi">
+    <span class="kpi-label">Annulées</span>
+    <span class="kpi-valeur">{{ act.annulees }}</span>
+  </div>
+  <div class="kpi">
+    <span class="kpi-label">Taux de réalisation</span>
+    <span class="kpi-valeur kpi-accent">{{ act.taux_realisation }}%</span>
+  </div>
+  <div class="kpi">
+    <span class="kpi-label">Bénéficiaires touchés</span>
+    <span class="kpi-valeur">{{ act.total_beneficiaires }}</span>
+  </div>
+</section>
+
+<section class="panneau-double">
+  <div class="panneau">
+    <h3>Statut des activités</h3>
+    <canvas id="graphStatut" height="260"></canvas>
+  </div>
+  <div class="panneau">
+    <h3>Réalisation par site</h3>
+    <canvas id="graphParSite" height="260"></canvas>
+  </div>
+</section>
+
+<section class="panneau">
+  <h3>Journal des activités</h3>
+  <table class="table-donnees">
+    <thead>
+      <tr>
+        <th>Site</th><th>Activité</th><th>Type</th>
+        <th>Date prévue</th><th>Statut</th><th>Bénéf. touchés / prévus</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for l in act.lignes[:200] %}
+      <tr>
+        <td>{{ l.site.nom }}</td>
+        <td>{{ l.nom_activite }}</td>
+        <td>{{ l.type_activite }}</td>
+        <td>{{ l.date_prevue.strftime('%d/%m/%Y') }}</td>
+        <td><span class="badge badge-{{ l.statut|lower|replace('é','e') }}">{{ l.statut }}</span></td>
+        <td class="mono">{{ l.nombre_beneficiaires_touches }} / {{ l.nombre_beneficiaires_prevu }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+new Chart(document.getElementById('graphStatut'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Réalisées', 'Planifiées', 'Retardées', 'Annulées'],
+    datasets: [{
+      data: [{{ act.realisees }}, {{ act.planifiees }}, {{ act.retardees }}, {{ act.annulees }}],
+      backgroundColor: ['#1B5E56', '#9AA79E', '#C97F1D', '#8B4A3C'],
+    }]
+  },
+  options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+});
+
+new Chart(document.getElementById('graphParSite'), {
+  type: 'bar',
+  data: {
+    labels: {{ act.par_site.keys()|list|tojson }},
+    datasets: [
+      { label: 'Planifiées', data: {{ act.par_site.values()|map(attribute='total')|list|tojson }}, backgroundColor: '#9AA79E' },
+      { label: 'Réalisées', data: {{ act.par_site.values()|map(attribute='realisees')|list|tojson }}, backgroundColor: '#1B5E56' },
+    ]
+  },
+  options: { indexAxis: 'y', responsive: true, plugins: { legend: { position: 'bottom' } } }
+});
+</script>
+{% endblock %}

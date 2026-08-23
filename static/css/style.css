@@ -1,0 +1,371 @@
+/* ==========================================================================
+   Dashboard de Suivi-Évaluation — Protection de l'Enfant
+   Palette : papier sauge (#F5F7F2), encre forêt (#16241E),
+             marigold (#C97F1D), teal profond (#1B5E56)
+   Display : Fraunces / Corps : Inter / Chiffres : IBM Plex Mono
+   ========================================================================== */
+
+:root {
+  --papier: #F5F7F2;
+  --papier-carte: #FFFFFF;
+  --encre: #16241E;
+  --encre-douce: #3E4B44;
+  --or: #C97F1D;
+  --or-clair: #E3B04B;
+  --teal: #1B5E56;
+  --teal-clair: #3F7268;
+  --gris: #9AA79E;
+  --ligne: #E1E6DE;
+  --rouge-alerte: #8B4A3C;
+
+  --police-titre: 'Fraunces', serif;
+  --police-corps: 'Inter', sans-serif;
+  --police-chiffre: 'IBM Plex Mono', monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--papier);
+  color: var(--encre);
+  font-family: var(--police-corps);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+a { color: inherit; text-decoration: none; }
+
+.layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: 100vh;
+}
+
+/* ------------------------------------------------------------ SIDEBAR */
+.sidebar {
+  background: var(--encre);
+  color: #EAF0EB;
+  padding: 2rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.marque {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.marque-ring { width: 36px; height: 36px; flex-shrink: 0; }
+
+.marque-titre {
+  font-family: var(--police-titre);
+  font-weight: 600;
+  font-size: 1.05rem;
+  letter-spacing: 0.01em;
+}
+
+.marque-sous {
+  font-size: 0.72rem;
+  color: var(--gris);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-top: 0.15rem;
+}
+
+.nav { display: flex; flex-direction: column; gap: 0.3rem; }
+
+.nav a {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  padding: 0.65rem 0.7rem;
+  border-radius: 6px;
+  color: #C7D3C9;
+  font-size: 0.92rem;
+  font-weight: 500;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.nav a:hover { background: rgba(255,255,255,0.06); color: #fff; }
+
+.nav a.actif {
+  background: rgba(201,127,29,0.16);
+  color: #fff;
+}
+
+.nav a.actif .nav-num { color: var(--or-clair); }
+
+.nav-num {
+  font-family: var(--police-chiffre);
+  font-size: 0.72rem;
+  color: var(--gris);
+}
+
+.sync-form { margin-top: auto; }
+
+.btn-sync {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.22);
+  color: #EAF0EB;
+  border-radius: 6px;
+  font-family: var(--police-corps);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.btn-sync:hover { border-color: var(--or); background: rgba(201,127,29,0.12); }
+
+/* ------------------------------------------------------------- CONTENU */
+.contenu { padding: 2.2rem 2.8rem 4rem; max-width: 1280px; }
+
+.entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.8rem;
+}
+
+.entete h1 {
+  font-family: var(--police-titre);
+  font-weight: 600;
+  font-size: 1.65rem;
+  margin: 0;
+}
+
+.filtres { display: flex; gap: 0.6rem; }
+
+.filtres select {
+  padding: 0.5rem 0.8rem;
+  border-radius: 6px;
+  border: 1px solid var(--ligne);
+  background: var(--papier-carte);
+  font-family: var(--police-corps);
+  font-size: 0.85rem;
+  color: var(--encre);
+}
+
+.alerte {
+  padding: 0.8rem 1rem;
+  border-radius: 6px;
+  margin-bottom: 1.5rem;
+  font-size: 0.88rem;
+}
+.alerte-success { background: rgba(27,94,86,0.1); color: var(--teal); border: 1px solid rgba(27,94,86,0.25); }
+.alerte-danger { background: rgba(139,74,60,0.1); color: var(--rouge-alerte); border: 1px solid rgba(139,74,60,0.25); }
+
+/* ------------------------------------------------------------------ HERO */
+.hero {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 2rem;
+  align-items: center;
+  background: var(--papier-carte);
+  border: 1px solid var(--ligne);
+  border-radius: 14px;
+  padding: 2.2rem 2.4rem;
+  margin-bottom: 1.8rem;
+}
+
+.hero-eyebrow {
+  font-family: var(--police-chiffre);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--teal);
+  margin: 0 0 0.6rem;
+}
+
+.hero h2 {
+  font-family: var(--police-titre);
+  font-size: 1.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 0 0 0.7rem;
+}
+
+.hero-sous { color: var(--encre-douce); margin: 0; max-width: 46ch; }
+
+.hero-anneaux { text-align: center; }
+.anneau { fill: none; stroke-width: 7; }
+.anneau-1 { stroke: var(--ligne); }
+.anneau-2 { stroke: var(--gris); opacity: 0.5; }
+.anneau-3 { stroke: var(--or); }
+.anneau-texte {
+  font-family: var(--police-titre);
+  font-size: 2.1rem;
+  font-weight: 600;
+  fill: var(--encre);
+}
+.anneau-legende {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--encre-douce);
+  margin-top: 0.4rem;
+}
+
+/* ------------------------------------------------------------- CARTES KPI */
+.grille-cartes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.1rem;
+  margin-bottom: 1.8rem;
+}
+
+.carte {
+  background: var(--papier-carte);
+  border: 1px solid var(--ligne);
+  border-radius: 12px;
+  padding: 1.3rem 1.4rem;
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.carte:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(22,36,30,0.08); }
+
+.carte-num {
+  font-family: var(--police-chiffre);
+  font-size: 0.72rem;
+  color: var(--gris);
+}
+
+.carte h3 {
+  font-family: var(--police-titre);
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0.3rem 0 0.6rem;
+}
+
+.carte-chiffre {
+  font-family: var(--police-chiffre);
+  font-size: 2.1rem;
+  font-weight: 600;
+  color: var(--encre);
+}
+
+.carte-chiffre .unite { font-size: 1rem; color: var(--encre-douce); margin-left: 0.2rem; }
+
+.carte-legende { color: var(--encre-douce); font-size: 0.82rem; margin: 0.3rem 0 0; }
+.carte-detail { color: var(--teal); font-size: 0.8rem; margin: 0.2rem 0 0; }
+.carte-alerte { color: var(--rouge-alerte); font-size: 0.78rem; margin: 0.4rem 0 0; }
+
+/* --------------------------------------------------------------- KPI ROW */
+.grille-kpi {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.8rem;
+}
+
+.kpi {
+  background: var(--papier-carte);
+  border: 1px solid var(--ligne);
+  border-radius: 12px;
+  padding: 1.1rem 1.2rem;
+}
+
+.kpi-label {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--encre-douce);
+  margin-bottom: 0.35rem;
+}
+
+.kpi-valeur {
+  font-family: var(--police-chiffre);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.kpi-valeur small { font-size: 0.85rem; font-weight: 500; color: var(--encre-douce); }
+.kpi-accent .kpi-valeur { color: var(--or); }
+.kpi-alerte { border-color: rgba(139,74,60,0.35); }
+.kpi-alerte .kpi-valeur { color: var(--rouge-alerte); }
+
+/* -------------------------------------------------------------- PANNEAUX */
+.panneau-double {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.2rem;
+  margin-bottom: 1.8rem;
+}
+
+.panneau {
+  background: var(--papier-carte);
+  border: 1px solid var(--ligne);
+  border-radius: 12px;
+  padding: 1.4rem 1.5rem;
+  margin-bottom: 1.8rem;
+}
+
+.panneau h3 {
+  font-family: var(--police-titre);
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 0 0 1rem;
+}
+
+/* ------------------------------------------------------------------ TABLE */
+.table-donnees {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.table-donnees th {
+  text-align: left;
+  padding: 0.6rem 0.7rem;
+  border-bottom: 2px solid var(--ligne);
+  color: var(--encre-douce);
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.table-donnees td {
+  padding: 0.6rem 0.7rem;
+  border-bottom: 1px solid var(--ligne);
+}
+
+.table-donnees tbody tr:hover { background: rgba(27,94,86,0.04); }
+
+.mono { font-family: var(--police-chiffre); }
+
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 20px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.badge-réalisée, .badge-realisee { background: rgba(27,94,86,0.12); color: var(--teal); }
+.badge-planifiée, .badge-planifiee { background: rgba(154,167,158,0.2); color: var(--encre-douce); }
+.badge-retardée, .badge-retardee { background: rgba(201,127,29,0.15); color: var(--or); }
+.badge-annulée, .badge-annulee { background: rgba(139,74,60,0.12); color: var(--rouge-alerte); }
+
+/* ------------------------------------------------------------- RESPONSIVE */
+@media (max-width: 1100px) {
+  .grille-cartes { grid-template-columns: repeat(2, 1fr); }
+  .panneau-double { grid-template-columns: 1fr; }
+  .hero { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 720px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { position: relative; height: auto; }
+  .grille-cartes { grid-template-columns: 1fr; }
+  .contenu { padding: 1.5rem; }
+}

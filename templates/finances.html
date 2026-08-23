@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block titre %}Finances{% endblock %}
+{% block entete_titre %}Gestion financière du projet{% endblock %}
+
+{% block filtre_periode %}
+<select name="periode" onchange="this.form.submit()">
+  <option value="">Toutes les périodes</option>
+  {% for p in periodes_disponibles %}
+  <option value="{{ p }}" {{ 'selected' if periode == p }}>{{ p }}</option>
+  {% endfor %}
+</select>
+{% endblock %}
+
+{% block contenu %}
+
+<section class="grille-kpi">
+  <div class="kpi">
+    <span class="kpi-label">Budget prévu</span>
+    <span class="kpi-valeur">{{ '{:,.0f}'.format(fin.total_prevu).replace(',', ' ') }} <small>BIF</small></span>
+  </div>
+  <div class="kpi">
+    <span class="kpi-label">Budget réalisé</span>
+    <span class="kpi-valeur">{{ '{:,.0f}'.format(fin.total_realise).replace(',', ' ') }} <small>BIF</small></span>
+  </div>
+  <div class="kpi">
+    <span class="kpi-label">Taux d'exécution</span>
+    <span class="kpi-valeur kpi-accent">{{ fin.taux_global }}%</span>
+  </div>
+  <div class="kpi {{ 'kpi-alerte' if fin.ecart > 0 }}">
+    <span class="kpi-label">Écart</span>
+    <span class="kpi-valeur">{{ '{:,.0f}'.format(fin.ecart).replace(',', ' ') }} <small>BIF</small></span>
+  </div>
+  <div class="kpi {{ 'kpi-alerte' if fin.nb_sans_justificatif }}">
+    <span class="kpi-label">Sans justificatif</span>
+    <span class="kpi-valeur">{{ fin.nb_sans_justificatif }}</span>
+  </div>
+</section>
+
+<section class="panneau-double">
+  <div class="panneau">
+    <h3>Évolution prévu / réalisé par période</h3>
+    <canvas id="graphPeriode" height="260"></canvas>
+  </div>
+  <div class="panneau">
+    <h3>Répartition par catégorie de dépense</h3>
+    <canvas id="graphCategorie" height="260"></canvas>
+  </div>
+</section>
+
+<section class="panneau">
+  <h3>Détail des lignes budgétaires</h3>
+  <table class="table-donnees">
+    <thead>
+      <tr>
+        <th>Site</th><th>Catégorie</th><th>Période</th>
+        <th>Prévu (BIF)</th><th>Réalisé (BIF)</th><th>Taux</th><th>Justificatif</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for l in fin.lignes[:200] %}
+      <tr>
+        <td>{{ l.site.nom }}</td>
+        <td>{{ l.categorie }}</td>
+        <td>{{ l.periode }}</td>
+        <td class="mono">{{ '{:,.0f}'.format(l.montant_prevu).replace(',', ' ') }}</td>
+        <td class="mono">{{ '{:,.0f}'.format(l.montant_realise).replace(',', ' ') }}</td>
+        <td class="mono">{{ l.taux_execution }}%</td>
+        <td>{{ '✓' if l.justificatif_disponible else '⚠ manquant' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+new Chart(document.getElementById('graphPeriode'), {
+  type: 'line',
+  data: {
+    labels: {{ fin.par_periode.keys()|list|tojson }},
+    datasets: [
+      { label: 'Prévu', data: {{ fin.par_periode.values()|map(attribute='prevu')|list|tojson }}, borderColor: '#9AA79E', backgroundColor: 'transparent', tension: 0.3 },
+      { label: 'Réalisé', data: {{ fin.par_periode.values()|map(attribute='realise')|list|tojson }}, borderColor: '#C97F1D', backgroundColor: 'rgba(201,127,29,0.12)', fill: true, tension: 0.3 },
+    ]
+  },
+  options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+});
+
+new Chart(document.getElementById('graphCategorie'), {
+  type: 'doughnut',
+  data: {
+    labels: {{ fin.par_categorie.keys()|list|tojson }},
+    datasets: [{
+      data: {{ fin.par_categorie.values()|map(attribute='realise')|list|tojson }},
+      backgroundColor: ['#C97F1D','#1B5E56','#16241E','#9AA79E','#E3B04B','#3F7268'],
+    }]
+  },
+  options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+});
+</script>
+{% endblock %}

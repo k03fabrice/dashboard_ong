@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block titre %}Vue d'ensemble{% endblock %}
+{% block entete_titre %}Vue d'ensemble{% endblock %}
+
+{% block contenu %}
+
+<section class="hero">
+  <div class="hero-texte">
+    <p class="hero-eyebrow">{{ nb_sites }} sites d'intervention suivis</p>
+    <h2>L'état du programme, en un coup d'œil.</h2>
+    <p class="hero-sous">Finances, activités de terrain, formations et progression des bénéficiaires : 
+      quatre volets, une seule vue consolidée.</p>
+  </div>
+  <div class="hero-anneaux" aria-hidden="true">
+    <svg viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="90" class="anneau anneau-1"/>
+      <circle cx="100" cy="100" r="66" class="anneau anneau-2"/>
+      <circle cx="100" cy="100" r="42" class="anneau anneau-3"/>
+      <text x="100" y="106" text-anchor="middle" class="anneau-texte">{{ fin.taux_global }}%</text>
+    </svg>
+    <span class="anneau-legende">Taux d'exécution budgétaire</span>
+  </div>
+</section>
+
+<section class="grille-cartes">
+
+  <article class="carte carte-lien" onclick="location.href='{{ url_for('finances') }}'">
+    <span class="carte-num">02</span>
+    <h3>Finances</h3>
+    <div class="carte-chiffre">{{ fin.taux_global }}<span class="unite">%</span></div>
+    <p class="carte-legende">exécuté sur {{ '{:,.0f}'.format(fin.total_prevu).replace(',', ' ') }} BIF prévus</p>
+    {% if fin.nb_sans_justificatif %}
+    <p class="carte-alerte">⚠ {{ fin.nb_sans_justificatif }} dépense(s) sans justificatif</p>
+    {% endif %}
+  </article>
+
+  <article class="carte carte-lien" onclick="location.href='{{ url_for('activites') }}'">
+    <span class="carte-num">03</span>
+    <h3>Activités terrain</h3>
+    <div class="carte-chiffre">{{ act.taux_realisation }}<span class="unite">%</span></div>
+    <p class="carte-legende">{{ act.realisees }} réalisées sur {{ act.total }} planifiées</p>
+    <p class="carte-detail">{{ act.total_beneficiaires }} bénéficiaires touchés</p>
+  </article>
+
+  <article class="carte carte-lien" onclick="location.href='{{ url_for('formations') }}'">
+    <span class="carte-num">04</span>
+    <h3>Formations</h3>
+    <div class="carte-chiffre">{{ form.total_participants }}</div>
+    <p class="carte-legende">participants sur {{ form.total_sessions }} sessions</p>
+    <p class="carte-detail">{{ form.total_garcons }} garçons · {{ form.total_filles }} filles</p>
+  </article>
+
+  <article class="carte carte-lien" onclick="location.href='{{ url_for('acquis') }}'">
+    <span class="carte-num">05</span>
+    <h3>Acquis des bénéficiaires</h3>
+    <div class="carte-chiffre">+{{ acq.progression_moyenne }}<span class="unite">pts</span></div>
+    <p class="carte-legende">progression moyenne ({{ acq.moyenne_pre }} → {{ acq.moyenne_post }})</p>
+    <p class="carte-detail">{{ acq.total_beneficiaires_evalues }} bénéficiaires évalués</p>
+  </article>
+
+</section>
+
+<section class="panneau-double">
+  <div class="panneau">
+    <h3>Exécution budgétaire par site</h3>
+    <canvas id="graphFinanceSite" height="260"></canvas>
+  </div>
+  <div class="panneau">
+    <h3>Réalisation des activités par type</h3>
+    <canvas id="graphActiviteType" height="260"></canvas>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const paletteGraph = {
+  or: '#C97F1D',
+  teal: '#1B5E56',
+  encre: '#16241E',
+  gris: '#9AA79E',
+};
+
+new Chart(document.getElementById('graphFinanceSite'), {
+  type: 'bar',
+  data: {
+    labels: {{ fin.par_site.keys()|list|tojson }},
+    datasets: [
+      { label: 'Prévu', data: {{ fin.par_site.values()|map(attribute='prevu')|list|tojson }}, backgroundColor: paletteGraph.gris },
+      { label: 'Réalisé', data: {{ fin.par_site.values()|map(attribute='realise')|list|tojson }}, backgroundColor: paletteGraph.or },
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'bottom', labels: { font: { family: 'Inter' } } } },
+    scales: { x: { ticks: { font: { family: 'Inter', size: 11 } } } }
+  }
+});
+
+new Chart(document.getElementById('graphActiviteType'), {
+  type: 'bar',
+  data: {
+    labels: {{ act.par_type.keys()|list|tojson }},
+    datasets: [
+      { label: 'Total planifié', data: {{ act.par_type.values()|map(attribute='total')|list|tojson }}, backgroundColor: paletteGraph.gris },
+      { label: 'Réalisées', data: {{ act.par_type.values()|map(attribute='realisees')|list|tojson }}, backgroundColor: paletteGraph.teal },
+    ]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    plugins: { legend: { position: 'bottom', labels: { font: { family: 'Inter' } } } },
+  }
+});
+</script>
+{% endblock %}

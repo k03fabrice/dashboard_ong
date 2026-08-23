@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block titre %}Suivi-Évaluation{% endblock %} — Bien-être de l'Enfant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script src="{{ url_for('static', filename='js/chart.umd.js') }}"></script>
+</head>
+<body>
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="marque">
+      <svg class="marque-ring" viewBox="0 0 40 40" fill="none">
+        <circle cx="20" cy="20" r="18" stroke="var(--or)" stroke-width="1.4" opacity="0.55"/>
+        <circle cx="20" cy="20" r="12.5" stroke="var(--or)" stroke-width="1.4" opacity="0.8"/>
+        <circle cx="20" cy="20" r="7" fill="var(--or)"/>
+      </svg>
+      <div>
+        <div class="marque-titre">Suivi &amp; Évaluation</div>
+        <div class="marque-sous">Protection de l'Enfant</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <a href="{{ url_for('accueil') }}" class="{{ 'actif' if request.endpoint == 'accueil' }}">
+        <span class="nav-num">01</span> Vue d'ensemble
+      </a>
+      <a href="{{ url_for('finances') }}" class="{{ 'actif' if request.endpoint == 'finances' }}">
+        <span class="nav-num">02</span> Finances
+      </a>
+      <a href="{{ url_for('activites') }}" class="{{ 'actif' if request.endpoint == 'activites' }}">
+        <span class="nav-num">03</span> Activités terrain
+      </a>
+      <a href="{{ url_for('formations') }}" class="{{ 'actif' if request.endpoint == 'formations' }}">
+        <span class="nav-num">04</span> Formations
+      </a>
+      <a href="{{ url_for('acquis') }}" class="{{ 'actif' if request.endpoint == 'acquis' }}">
+        <span class="nav-num">05</span> Acquis bénéficiaires
+      </a>
+    </nav>
+
+    <form action="{{ url_for('synchroniser') }}" method="post" class="sync-form">
+      <button type="submit" class="btn-sync">⟳ Synchroniser KoBoToolbox</button>
+    </form>
+  </aside>
+
+  <main class="contenu">
+
+    <header class="entete">
+      <h1>{% block entete_titre %}Vue d'ensemble{% endblock %}</h1>
+      <form class="filtres" method="get">
+        <select name="site_id" onchange="this.form.submit()">
+          <option value="">Tous les sites ({{ sites_disponibles|length }})</option>
+          {% for s in sites_disponibles %}
+          <option value="{{ s.id }}" {{ 'selected' if site_id == s.id }}>{{ s.nom }} — {{ s.province }}</option>
+          {% endfor %}
+        </select>
+        {% block filtre_periode %}{% endblock %}
+      </form>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for categorie, message in messages %}
+        <div class="alerte alerte-{{ categorie }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block contenu %}{% endblock %}
+
+  </main>
+</div>
+{% block scripts %}{% endblock %}
+</body>
+</html>
